@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-isin-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiIsin",
+  "ontologySha256": "359f816b7961e4388ee0ebeb96a040e1391c09fbaf22a17816839f2f548cd942",
+  "ontologyMetadataSha256": "e22318dd04097cd867bda7becfe9e5a9810b209fa1842ba72aeea3a109617d33",
+  "sdkTreeSha256": "9c95726b203a473418dcb3dace44e0aeb5a0111b873e738edc619728e10ea0a3",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "b0105182b95d71a8b430579ace191a1a3ae85eeba4af526ea2ed7a175c48e3e9"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "cc40cfa71ad1e7ed1e8781d0efa1b6a1d7db851ac2fdcd63558e700504baf85f"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "6430c454411056d228a689b3d85a22bf5f8dc09b7ba50cd6b2edee37450edff6"
+    },
+    {
+      "path": "sdk/ontology/actions/classifySecurityIndustry.ts",
+      "sha256": "0d7e3294ab4763c142703fa406650a1e5be260a9b14ad6e6185fc8d4614224cb"
+    },
+    {
+      "path": "sdk/ontology/actions/invokeXrpcCommand.ts",
+      "sha256": "d9f45a92c3a4a10142102222866d391d7acade73c6b47b27ecc9a9a55dd38364"
+    },
+    {
+      "path": "sdk/ontology/actions/registerSecurityInstrument.ts",
+      "sha256": "f4e0c019bb6ddb9c52a88de3746c2ab93a291f0cd4c752e7736c92ba691251a6"
+    },
+    {
+      "path": "sdk/ontology/actions/validateIssuerLei.ts",
+      "sha256": "a042083147d32e4bd838a96a999a4522373fa8fd729ad42c9b168c8019b81817"
+    },
+    {
+      "path": "sdk/ontology/actions/verifySubstrateRecord.ts",
+      "sha256": "fb11832c0d9bff84684127db8826428a7d156dfbea7c59ce20a292f37a3f5406"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "a0e7cf488ae1a87f271e1f68d865cfc7d1b79f28032e0afc9da4fa5ab299e7d9"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "17268327e4a296018ff52665b6deb2dcee96ce8164dccea811a75f98b22a5215"
+    },
+    {
+      "path": "sdk/ontology/objects/IndustryClassification.ts",
+      "sha256": "f90a1eefe01137e42717a8d7cb414fee07b97411c19717465bbcb492da633610"
+    },
+    {
+      "path": "sdk/ontology/objects/IssuerEntity.ts",
+      "sha256": "9dadd72e1c35c29dce9efe3fd89b5c52677d474582a3d305036a0a1ae2ee2f03"
+    },
+    {
+      "path": "sdk/ontology/objects/SecurityInstrument.ts",
+      "sha256": "e0bb7de5bd96ed1c51b9545c5211100219d16297d57dffce5f7d0d47b87b7fbe"
+    },
+    {
+      "path": "sdk/ontology/objects/SubstrateRecord.ts",
+      "sha256": "8dec470c06cc800fb798a2f75e7508bd85256263015cd45f163758aa98001037"
+    },
+    {
+      "path": "sdk/ontology/objects/XrpcCommand.ts",
+      "sha256": "d8a23e0671f90e0984ef70c9d0d3f32491ef782666c6b2ac3050fba57059fad3"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
