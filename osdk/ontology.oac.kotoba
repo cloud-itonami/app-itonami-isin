@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-isin
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.isinsecuritiesregister.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-isin")
+  (:iri-base "https://itonami.cloud/ns/isin-securities-register#")
+
+  (class :isin-securities-register/SecurityInstrument
+    (:extends [:kotoba/Resource])
+    (:implements [:isin-securities-register/DomainGovernedArtifact])
+    (:primary-key :isin-securities-register/entityId)
+    (:required [:isin-securities-register/entityId :isin-securities-register/isinCode :isin-securities-register/securityName :isin-securities-register/issuerLei :isin-securities-register/isicCode :isin-securities-register/exchangeCode :isin-securities-register/currencyCode])
+    (:invariant "isinCode must be a valid 12-character ISIN with correct check digit; issuerLei must pass isValidLei validation.")
+    (:meaning "Core entity representing a financial security keyed by ISIN (ISO 6166) in the securities register."))
+
+  (class :isin-securities-register/IssuerEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:isin-securities-register/DomainGovernedArtifact])
+    (:primary-key :isin-securities-register/entityId)
+    (:required [:isin-securities-register/entityId :isin-securities-register/leiCode :isin-securities-register/legalName :isin-securities-register/issuerDid :isin-securities-register/countryCode :isin-securities-register/registrationDate :isin-securities-register/leiValid])
+    (:invariant "leiCode must be a valid 20-character LEI; issuerDid is deterministically derived as did:web:isin.etzhayyim.com:entity:{leiCode}.")
+    (:meaning "Legal entity identified by LEI that issues securities, with a derived did:web issuer DID."))
+
+  (class :isin-securities-register/XrpcCommand
+    (:extends [:kotoba/Resource])
+    (:implements [:isin-securities-register/DomainGovernedArtifact])
+    (:primary-key :isin-securities-register/entityId)
+    (:required [:isin-securities-register/entityId :isin-securities-register/commandName :isin-securities-register/operationType :isin-securities-register/isEnriched :isin-securities-register/lastInvokedAt :isin-securities-register/invocationCount])
+    (:invariant "commandName must match one of the 11 defined XRPC commands; operationType must be either 'write' or 'read'; no command may contain a fetch()")
+    (:meaning "Pure TypeScript function in the kotoba package exposed as an XRPC endpoint for substrate read/write operations."))
+
+  (class :isin-securities-register/SubstrateRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:isin-securities-register/DomainGovernedArtifact])
+    (:primary-key :isin-securities-register/entityId)
+    (:required [:isin-securities-register/entityId :isin-securities-register/recordKey :isin-securities-register/recordType :isin-securities-register/payloadSizeBytes :isin-securities-register/writtenAt :isin-securities-register/isVerified])
+    (:invariant "recordKey must be non-empty; writtenAt must precede or equal lastVerifiedAt on any associated SecurityInstrument.")
+    (:meaning "Persisted record in the etzhayyim substrate (AT Protocol PDS) written via e.write() or read via e.read()."))
+
+  (class :isin-securities-register/IndustryClassification
+    (:extends [:kotoba/Resource])
+    (:implements [:isin-securities-register/DomainGovernedArtifact])
+    (:primary-key :isin-securities-register/entityId)
+    (:required [:isin-securities-register/entityId :isin-securities-register/isicCode :isin-securities-register/classificationLabel :isin-securities-register/hierarchyLevel :isin-securities-register/parentCode])
+    (:invariant "isicCode must conform to ISIC Rev.4/5 format; hierarchyLevel must be between 1 and 4 inclusive.")
+    (:meaning "UN ISIC Rev.4/5 classification node used to categorize securities and issuers by industry sector."))
+
+  (relation :isin-securities-register/issuedByIssuer
+    (:from :isin-securities-register/SecurityInstrument)
+    (:to :isin-securities-register/IssuerEntity)
+    (:foreign-key :isin-securities-register/entityId))
+
+  (relation :isin-securities-register/classifiedAs
+    (:from :isin-securities-register/SecurityInstrument)
+    (:to :isin-securities-register/IndustryClassification)
+    (:foreign-key :isin-securities-register/entityId))
+
+  (relation :isin-securities-register/persistedViaCommand
+    (:from :isin-securities-register/SubstrateRecord)
+    (:to :isin-securities-register/XrpcCommand)
+    (:foreign-key :isin-securities-register/entityId))
+
+  (relation :isin-securities-register/referencedByCommand
+    (:from :isin-securities-register/XrpcCommand)
+    (:to :isin-securities-register/SecurityInstrument)
+    (:foreign-key :isin-securities-register/entityId))
+
+  (relation :isin-securities-register/classifiedByIssuer
+    (:from :isin-securities-register/IssuerEntity)
+    (:to :isin-securities-register/IndustryClassification)
+    (:foreign-key :isin-securities-register/entityId))
+
+  (action :isin-securities-register/register-security-instrument
+    (:target :isin-securities-register/SecurityInstrument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a security instrument record in the register using pre-enriched ISIN fields, validating the check digit and linking to the issuer entity."))
+
+  (action :isin-securities-register/verify-substrate-record
+    (:target :isin-securities-register/SubstrateRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Reads back a substrate record via e.read() and compares it against the expected state, updating the isVerified flag and lastVerifiedAt timestamp."))
+
+  (action :isin-securities-register/validate-issuer-lei
+    (:target :isin-securities-register/IssuerEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs isValidLei on the issuer's LEI code, updating the leiValid boolean and constructing the did:web issuer DID if validation passes."))
+
+  (action :isin-securities-register/classify-security-industry
+    (:target :isin-securities-register/SecurityInstrument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assigns or updates the ISIC Rev.4/5 industry classification code on a security instrument, establishing the :CLASSIFIED_AS link."))
+
+  (action :isin-securities-register/invoke-xrpc-command
+    (:target :isin-securities-register/XrpcCommand)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records an invocation of an XRPC command, incrementing the invocation count and updating the lastInvokedAt timestamp."))
+
+)
