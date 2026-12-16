@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace invokeXrpcCommand {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     commandName: {
       displayName: 'CommandName';
       multiplicity: false;
@@ -28,6 +34,12 @@ export namespace invokeXrpcCommand {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    endpointPath: {
+      displayName: 'EndpointPath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -50,14 +62,8 @@ export namespace invokeXrpcCommand {
     invocationCount: {
       displayName: 'InvocationCount';
       multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    isEnriched: {
-      displayName: 'IsEnriched';
-      multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'integer';
     };
     lastInvokedAt: {
       displayName: 'LastInvokedAt';
@@ -65,10 +71,16 @@ export namespace invokeXrpcCommand {
       nullable: true;
       type: 'timestamp';
     };
-    operationType: {
-      displayName: 'OperationType';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,14 +98,18 @@ export namespace invokeXrpcCommand {
   };
 
   /**
-   * Records an invocation of an XRPC command, incrementing the invocation count and updating the lastInvokedAt timestamp.
+   * Invokes a pure TypeScript XRPC command function with governed execution mode and egress policy enforcement.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly commandName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly endpointPath: ActionParam.PrimitiveType<'string'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -101,13 +117,13 @@ export namespace invokeXrpcCommand {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly invocationCount?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly isEnriched: ActionParam.PrimitiveType<'boolean'>;
+    readonly invocationCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly lastInvokedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly operationType: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace invokeXrpcCommand {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records an invocation of an XRPC command, incrementing the invocation count and updating the lastInvokedAt timestamp.
+     * Invokes a pure TypeScript XRPC command function with governed execution mode and egress policy enforcement.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: invokeXrpcCommand.Params,
@@ -132,29 +148,31 @@ export namespace invokeXrpcCommand {
 }
 
 /**
- * Records an invocation of an XRPC command, incrementing the invocation count and updating the lastInvokedAt timestamp.
+ * Invokes a pure TypeScript XRPC command function with governed execution mode and egress policy enforcement.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} commandName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} endpointPath
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [invocationCount]
- * @param {ActionParam.PrimitiveType<"boolean">} isEnriched
+ * @param {ActionParam.PrimitiveType<"integer">} invocationCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastInvokedAt]
- * @param {ActionParam.PrimitiveType<"string">} operationType
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface invokeXrpcCommand extends ActionDefinition<invokeXrpcCommand.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'invokeXrpcCommand';
-    description: 'Records an invocation of an XRPC command, incrementing the invocation count and updating the lastInvokedAt timestamp.';
+    description: 'Invokes a pure TypeScript XRPC command function with governed execution mode and egress policy enforcement.';
     displayName: 'Invoke XRPC Command';
     modifiedEntities: {
       XrpcCommand: {

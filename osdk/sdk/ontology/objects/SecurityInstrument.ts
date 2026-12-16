@@ -2,8 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IssuerEntity } from './IssuerEntity.js';
+import type { SubstrateRecord } from './SubstrateRecord.js';
 import type { IndustryClassification } from './IndustryClassification.js';
-import type { XrpcCommand } from './XrpcCommand.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +21,38 @@ import type {
 
 export namespace SecurityInstrument {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currencyCode'
     | 'egressPermitted'
     | 'entityId'
-    | 'exchangeCode'
     | 'executionMode'
+    | 'faceValue'
     | 'governanceStatus'
-    | 'isicCode'
+    | 'instrumentType'
     | 'isinCode'
     | 'issuerLei'
-    | 'securityName'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly classifiedSecurities: IndustryClassification.ObjectSet;
-    readonly issuedSecurities: IssuerEntity.ObjectSet;
-    readonly referencingCommand: $SingleLinkAccessor<XrpcCommand>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly classifications: IndustryClassification.ObjectSet;
+    readonly instruments: IssuerEntity.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly substrateRecords: SubstrateRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +80,15 @@ export namespace SecurityInstrument {
     /**
      *   property status: active
      *
-     *   display name: 'ExchangeCode'
-     */
-    readonly exchangeCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FaceValue'
+     */
+    readonly faceValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +98,9 @@ export namespace SecurityInstrument {
     /**
      *   property status: active
      *
-     *   display name: 'IsicCode'
+     *   display name: 'InstrumentType'
      */
-    readonly isicCode: $PropType['string'] | undefined;
+    readonly instrumentType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,9 +116,21 @@ export namespace SecurityInstrument {
     /**
      *   property status: active
      *
-     *   display name: 'SecurityName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly securityName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +173,7 @@ export interface SecurityInstrument extends $ObjectTypeDefinition {
     strictProps: SecurityInstrument.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SecurityInstrument';
-    description: 'A financial security identified by its ISIN (ISO 6166), representing the core record in the securities register.';
+    description: 'A financial instrument identified by an ISIN (ISO 6166) and registered in the itonami securities register.';
     displayName: 'Security Instrument';
     icon: {
       type: 'blueprint';
@@ -157,20 +182,28 @@ export interface SecurityInstrument extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classifiedSecurities: $ObjectMetadata.Link<IndustryClassification, true>;
-      issuedSecurities: $ObjectMetadata.Link<IssuerEntity, true>;
-      referencingCommand: $ObjectMetadata.Link<XrpcCommand, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      classifications: $ObjectMetadata.Link<IndustryClassification, true>;
+      instruments: $ObjectMetadata.Link<IssuerEntity, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      substrateRecords: $ObjectMetadata.Link<SubstrateRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,15 +231,15 @@ export interface SecurityInstrument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExchangeCode'
-       */
-      exchangeCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FaceValue'
+       */
+      faceValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,9 +249,9 @@ export interface SecurityInstrument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsicCode'
+       *   display name: 'InstrumentType'
        */
-      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      instrumentType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,9 +267,21 @@ export interface SecurityInstrument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SecurityName'
+       *   display name: 'OntologyVerificationState'
        */
-      securityName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

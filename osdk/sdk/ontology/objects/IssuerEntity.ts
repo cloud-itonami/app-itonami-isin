@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SecurityInstrument } from './SecurityInstrument.js';
-import type { IndustryClassification } from './IndustryClassification.js';
+import type { XrpcCommand } from './XrpcCommand.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +18,35 @@ import type {
 
 export namespace IssuerEntity {
   export type PropertyKeys =
-    | 'countryCode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'issuerDid'
+    | 'isActive'
+    | 'jurisdictionCode'
     | 'legalName'
     | 'leiCode'
-    | 'leiValid'
+    | 'leiValidationDigest'
+    | 'ontologyVerificationState'
     | 'registrationDate'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly classifiedIssuers: IndustryClassification.ObjectSet;
-    readonly issuingEntity: $SingleLinkAccessor<SecurityInstrument>;
+    readonly command: $SingleLinkAccessor<XrpcCommand>;
+    readonly issuer: $SingleLinkAccessor<SecurityInstrument>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CountryCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly countryCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,9 +80,15 @@ export namespace IssuerEntity {
     /**
      *   property status: active
      *
-     *   display name: 'IssuerDid'
+     *   display name: 'IsActive'
      */
-    readonly issuerDid: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'JurisdictionCode'
+     */
+    readonly jurisdictionCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +104,27 @@ export namespace IssuerEntity {
     /**
      *   property status: active
      *
-     *   display name: 'LeiValid'
+     *   display name: 'LeiValidationDigest'
      */
-    readonly leiValid: $PropType['boolean'] | undefined;
+    readonly leiValidationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RegistrationDate'
      */
     readonly registrationDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +167,7 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
     strictProps: IssuerEntity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IssuerEntity';
-    description: 'The legal entity that issues securities, identified by LEI, with a derived did:web issuer DID.';
+    description: 'A legal entity that issues securities, identified by a LEI and archived in the itonami-lei repository family.';
     displayName: 'Issuer Entity';
     icon: {
       type: 'blueprint';
@@ -155,14 +176,14 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classifiedIssuers: $ObjectMetadata.Link<IndustryClassification, true>;
-      issuingEntity: $ObjectMetadata.Link<SecurityInstrument, false>;
+      command: $ObjectMetadata.Link<XrpcCommand, false>;
+      issuer: $ObjectMetadata.Link<SecurityInstrument, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +192,9 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CountryCode'
+       *   display name: 'CanonicalTargetId'
        */
-      countryCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,9 +228,15 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssuerDid'
+       *   display name: 'IsActive'
        */
-      issuerDid: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'JurisdictionCode'
+       */
+      jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +252,27 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LeiValid'
+       *   display name: 'LeiValidationDigest'
        */
-      leiValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      leiValidationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RegistrationDate'
        */
       registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
