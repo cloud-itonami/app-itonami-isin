@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace classifySecurityIndustry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    classificationLevel: {
+      displayName: 'ClassificationLevel';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    currencyCode: {
-      displayName: 'CurrencyCode';
+    effectiveFrom: {
+      displayName: 'EffectiveFrom';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -33,12 +45,6 @@ export namespace classifySecurityIndustry {
       displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    exchangeCode: {
-      displayName: 'ExchangeCode';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     executionMode: {
@@ -53,26 +59,32 @@ export namespace classifySecurityIndustry {
       nullable: false;
       type: 'string';
     };
+    isCurrent: {
+      displayName: 'IsCurrent';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     isicCode: {
       displayName: 'IsicCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    isinCode: {
-      displayName: 'IsinCode';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    issuerLei: {
-      displayName: 'IssuerLei';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    securityName: {
-      displayName: 'SecurityName';
+    sectionDescription: {
+      displayName: 'SectionDescription';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,30 +104,34 @@ export namespace classifySecurityIndustry {
   };
 
   /**
-   * Assigns or updates the ISIC Rev.4/5 industry classification code on a security instrument, establishing the :CLASSIFIED_AS link.
+   * Assigns an ISIC Rev.4/Rev.5 industry classification to a security instrument based on enriched business activity data.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly classificationLevel: ActionParam.PrimitiveType<'integer'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly currencyCode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly effectiveFrom?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly exchangeCode?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isicCode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isCurrent?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isinCode: ActionParam.PrimitiveType<'string'>;
+    readonly isicCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuerLei: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly securityName: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sectionDescription: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace classifySecurityIndustry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Assigns or updates the ISIC Rev.4/5 industry classification code on a security instrument, establishing the :CLASSIFIED_AS link.
+     * Assigns an ISIC Rev.4/Rev.5 industry classification to a security instrument based on enriched business activity data.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: classifySecurityIndustry.Params,
@@ -140,33 +156,35 @@ export namespace classifySecurityIndustry {
 }
 
 /**
- * Assigns or updates the ISIC Rev.4/5 industry classification code on a security instrument, establishing the :CLASSIFIED_AS link.
+ * Assigns an ISIC Rev.4/Rev.5 industry classification to a security instrument based on enriched business activity data.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} classificationLevel
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [currencyCode]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [effectiveFrom]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} [exchangeCode]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [isicCode]
- * @param {ActionParam.PrimitiveType<"string">} isinCode
- * @param {ActionParam.PrimitiveType<"string">} issuerLei
- * @param {ActionParam.PrimitiveType<"string">} securityName
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCurrent]
+ * @param {ActionParam.PrimitiveType<"string">} isicCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sectionDescription
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface classifySecurityIndustry extends ActionDefinition<classifySecurityIndustry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'classifySecurityIndustry';
-    description: 'Assigns or updates the ISIC Rev.4/5 industry classification code on a security instrument, establishing the :CLASSIFIED_AS link.';
+    description: 'Assigns an ISIC Rev.4/Rev.5 industry classification to a security instrument based on enriched business activity data.';
     displayName: 'Classify Security Industry';
     modifiedEntities: {
-      SecurityInstrument: {
+      IndustryClassification: {
         created: true;
         modified: false;
       };

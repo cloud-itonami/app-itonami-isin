@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SecurityInstrument } from './SecurityInstrument.js';
-import type { IssuerEntity } from './IssuerEntity.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,36 +17,51 @@ import type {
 
 export namespace IndustryClassification {
   export type PropertyKeys =
-    | 'classificationLabel'
+    | 'canonicalTargetId'
+    | 'classificationLevel'
     | 'createdAt'
+    | 'effectiveFrom'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hierarchyLevel'
+    | 'isCurrent'
     | 'isicCode'
-    | 'parentCode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sectionDescription'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly classificationNode: $SingleLinkAccessor<SecurityInstrument>;
-    readonly classificationNodeRef5: $SingleLinkAccessor<IssuerEntity>;
+    readonly instrument: $SingleLinkAccessor<SecurityInstrument>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClassificationLabel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly classificationLabel: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClassificationLevel'
+     */
+    readonly classificationLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EffectiveFrom'
+     */
+    readonly effectiveFrom: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -75,9 +89,9 @@ export namespace IndustryClassification {
     /**
      *   property status: active
      *
-     *   display name: 'HierarchyLevel'
+     *   display name: 'IsCurrent'
      */
-    readonly hierarchyLevel: $PropType['integer'] | undefined;
+    readonly isCurrent: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +101,21 @@ export namespace IndustryClassification {
     /**
      *   property status: active
      *
-     *   display name: 'ParentCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly parentCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SectionDescription'
+     */
+    readonly sectionDescription: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +158,7 @@ export interface IndustryClassification extends $ObjectTypeDefinition {
     strictProps: IndustryClassification.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IndustryClassification';
-    description: 'An UN ISIC Rev.4/5 classification node linked to securities via the :CLASSIFIED_AS relationship.';
+    description: 'An ISIC Rev.4/Rev.5 industry classification linked to a security instrument via the :CLASSIFIED_AS relation.';
     displayName: 'Industry Classification';
     icon: {
       type: 'blueprint';
@@ -141,14 +167,13 @@ export interface IndustryClassification extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classificationNode: $ObjectMetadata.Link<SecurityInstrument, false>;
-      classificationNodeRef5: $ObjectMetadata.Link<IssuerEntity, false>;
+      instrument: $ObjectMetadata.Link<SecurityInstrument, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,15 +182,27 @@ export interface IndustryClassification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClassificationLabel'
+       *   display name: 'CanonicalTargetId'
        */
-      classificationLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClassificationLevel'
+       */
+      classificationLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EffectiveFrom'
+       */
+      effectiveFrom: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,9 +230,9 @@ export interface IndustryClassification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HierarchyLevel'
+       *   display name: 'IsCurrent'
        */
-      hierarchyLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +242,21 @@ export interface IndustryClassification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ParentCode'
+       *   display name: 'OntologyVerificationState'
        */
-      parentCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SectionDescription'
+       */
+      sectionDescription: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

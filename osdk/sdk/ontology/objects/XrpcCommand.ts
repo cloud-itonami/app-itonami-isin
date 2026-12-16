@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SubstrateRecord } from './SubstrateRecord.js';
-import type { SecurityInstrument } from './SecurityInstrument.js';
+import type { IssuerEntity } from './IssuerEntity.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,33 @@ import type {
 
 export namespace XrpcCommand {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'commandName'
     | 'createdAt'
     | 'egressPermitted'
+    | 'endpointPath'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'invocationCount'
-    | 'isEnriched'
     | 'lastInvokedAt'
-    | 'operationType'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencedSecurities: SecurityInstrument.ObjectSet;
-    readonly writingCommand: $SingleLinkAccessor<SubstrateRecord>;
+    readonly substrateRecord: $SingleLinkAccessor<SubstrateRecord>;
+    readonly validatedIssuers: IssuerEntity.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +63,12 @@ export namespace XrpcCommand {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EndpointPath'
+     */
+    readonly endpointPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +96,21 @@ export namespace XrpcCommand {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnriched'
-     */
-    readonly isEnriched: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastInvokedAt'
      */
     readonly lastInvokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperationType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly operationType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface XrpcCommand extends $ObjectTypeDefinition {
     strictProps: XrpcCommand.StrictProps;
     requiredProps: 'entityId';
     apiName: 'XrpcCommand';
-    description: 'A pure TypeScript function exposed as an XRPC command in the kotoba package, performing substrate read or write operations.';
+    description: 'A pure TypeScript function exposed as an XRPC endpoint via the Cloudflare Worker adapter, governing substrate interactions.';
     displayName: 'XRPC Command';
     icon: {
       type: 'blueprint';
@@ -148,19 +162,25 @@ export interface XrpcCommand extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencedSecurities: $ObjectMetadata.Link<SecurityInstrument, true>;
-      writingCommand: $ObjectMetadata.Link<SubstrateRecord, false>;
+      substrateRecord: $ObjectMetadata.Link<SubstrateRecord, false>;
+      validatedIssuers: $ObjectMetadata.Link<IssuerEntity, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +199,12 @@ export interface XrpcCommand extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EndpointPath'
+       */
+      endpointPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +232,21 @@ export interface XrpcCommand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnriched'
-       */
-      isEnriched: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastInvokedAt'
        */
       lastInvokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperationType'
+       *   display name: 'OntologyVerificationState'
        */
-      operationType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

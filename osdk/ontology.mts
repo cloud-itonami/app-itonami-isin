@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-isin under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objSecurityInstrument = defineObject({
   apiName: "SecurityInstrument",
   displayName: "Security Instrument",
   pluralDisplayName: "Security Instruments",
-  description: "A financial security identified by its ISIN (ISO 6166), representing the core record in the securities register.",
+  description: "A financial instrument identified by an ISIN (ISO 6166) and registered in the itonami securities register.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     isinCode: str(),
-    securityName: str(),
     issuerLei: str(),
-    isicCode: str(),
-    exchangeCode: str(),
+    instrumentType: str(),
+    faceValue: dbl(),
     currencyCode: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registrationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,7 +156,7 @@ export const objIssuerEntity = defineObject({
   apiName: "IssuerEntity",
   displayName: "Issuer Entity",
   pluralDisplayName: "Issuer Entitys",
-  description: "The legal entity that issues securities, identified by LEI, with a derived did:web issuer DID.",
+  description: "A legal entity that issues securities, identified by a LEI and archived in the itonami-lei repository family.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -117,38 +164,17 @@ export const objIssuerEntity = defineObject({
     entityId: str(),
     leiCode: str(),
     legalName: str(),
-    issuerDid: str(),
-    countryCode: str(),
+    jurisdictionCode: str(),
+    leiValidationDigest: str(),
     registrationDate: ts(),
-    leiValid: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objXrpcCommand = defineObject({
-  apiName: "XrpcCommand",
-  displayName: "XRPC Command",
-  pluralDisplayName: "XRPC Commands",
-  description: "A pure TypeScript function exposed as an XRPC command in the kotoba package, performing substrate read or write operations.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    commandName: str(),
-    operationType: str(),
-    isEnriched: bool(),
-    lastInvokedAt: ts(),
-    invocationCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,21 +184,51 @@ export const objSubstrateRecord = defineObject({
   apiName: "SubstrateRecord",
   displayName: "Substrate Record",
   pluralDisplayName: "Substrate Records",
-  description: "A persisted record in the etzhayyim substrate (AT Protocol PDS) written via e.write() or read via e.read().",
+  description: "A persisted record in the etzhayyim substrate (AT Protocol PDS) representing a written or read operation on the securities register.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    recordKey: str(),
-    recordType: str(),
-    payloadSizeBytes: int(),
-    writtenAt: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    cid: str(),
+    operationType: str(),
+    payloadDigest: str(),
+    recordedAt: ts(),
+    isImmutable: bool(),
+    blockerCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objXrpcCommand = defineObject({
+  apiName: "XrpcCommand",
+  displayName: "XRPC Command",
+  pluralDisplayName: "XRPC Commands",
+  description: "A pure TypeScript function exposed as an XRPC endpoint via the Cloudflare Worker adapter, governing substrate interactions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    commandName: str(),
+    endpointPath: str(),
+    invocationCount: int(),
+    lastInvokedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,20 +238,24 @@ export const objIndustryClassification = defineObject({
   apiName: "IndustryClassification",
   displayName: "Industry Classification",
   pluralDisplayName: "Industry Classifications",
-  description: "An UN ISIC Rev.4/5 classification node linked to securities via the :CLASSIFIED_AS relationship.",
+  description: "An ISIC Rev.4/Rev.5 industry classification linked to a security instrument via the :CLASSIFIED_AS relation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     isicCode: str(),
-    classificationLabel: str(),
-    hierarchyLevel: int(),
-    parentCode: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    classificationLevel: int(),
+    sectionDescription: str(),
+    isCurrent: bool(),
+    effectiveFrom: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,146 +266,173 @@ export const linkIssuedByIssuer = defineLink({
   one: {
     object: objSecurityInstrument,
     metadata: {
-      apiName: "issuedSecurities",
-      displayName: "issuedSecurities",
-      pluralDisplayName: "issuedSecurities",
+      apiName: "instruments",
+      displayName: "instruments",
+      pluralDisplayName: "instruments",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objIssuerEntity,
     metadata: {
-      apiName: "issuingEntity",
-      displayName: "issuingEntity",
-      pluralDisplayName: "issuingEntity",
+      apiName: "issuer",
+      displayName: "issuer",
+      pluralDisplayName: "issuer",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkClassifiedAs = defineLink({
-  apiName: "classifiedAs",
+export const linkPersistedInSubstrate = defineLink({
+  apiName: "persistedInSubstrate",
   one: {
     object: objSecurityInstrument,
     metadata: {
-      apiName: "classifiedSecurities",
-      displayName: "classifiedSecurities",
-      pluralDisplayName: "classifiedSecurities",
+      apiName: "substrateRecords",
+      displayName: "substrateRecords",
+      pluralDisplayName: "substrateRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIndustryClassification,
+    object: objSubstrateRecord,
     metadata: {
-      apiName: "classificationNode",
-      displayName: "classificationNode",
-      pluralDisplayName: "classificationNode",
+      apiName: "instrument",
+      displayName: "instrument",
+      pluralDisplayName: "instrument",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkPersistedViaCommand = defineLink({
-  apiName: "persistedViaCommand",
+export const linkExecutedViaCommand = defineLink({
+  apiName: "executedViaCommand",
   one: {
     object: objSubstrateRecord,
     metadata: {
-      apiName: "persistedRecords",
-      displayName: "persistedRecords",
-      pluralDisplayName: "persistedRecords",
+      apiName: "commands",
+      displayName: "commands",
+      pluralDisplayName: "commands",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objXrpcCommand,
     metadata: {
-      apiName: "writingCommand",
-      displayName: "writingCommand",
-      pluralDisplayName: "writingCommand",
+      apiName: "substrateRecord",
+      displayName: "substrateRecord",
+      pluralDisplayName: "substrateRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkReferencedByCommand = defineLink({
-  apiName: "referencedByCommand",
+export const linkClassifiedAsIndustry = defineLink({
+  apiName: "classifiedAsIndustry",
   one: {
-    object: objXrpcCommand,
-    metadata: {
-      apiName: "referencedSecurities",
-      displayName: "referencedSecurities",
-      pluralDisplayName: "referencedSecurities",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objSecurityInstrument,
     metadata: {
-      apiName: "referencingCommand",
-      displayName: "referencingCommand",
-      pluralDisplayName: "referencingCommand",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkClassifiedByIssuer = defineLink({
-  apiName: "classifiedByIssuer",
-  one: {
-    object: objIssuerEntity,
-    metadata: {
-      apiName: "classifiedIssuers",
-      displayName: "classifiedIssuers",
-      pluralDisplayName: "classifiedIssuers",
+      apiName: "classifications",
+      displayName: "classifications",
+      pluralDisplayName: "classifications",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objIndustryClassification,
     metadata: {
-      apiName: "classificationNodeRef5",
-      displayName: "classificationNodeRef5",
-      pluralDisplayName: "classificationNodeRef5",
+      apiName: "instrument",
+      displayName: "instrument",
+      pluralDisplayName: "instrument",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkValidatedByIssuer = defineLink({
+  apiName: "validatedByIssuer",
+  one: {
+    object: objXrpcCommand,
+    metadata: {
+      apiName: "validatedIssuers",
+      displayName: "validatedIssuers",
+      pluralDisplayName: "validatedIssuers",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIssuerEntity,
+    metadata: {
+      apiName: "command",
+      displayName: "command",
+      pluralDisplayName: "command",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "isinSecuritiesRegisterToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "isinSecuritiesRegisterGovernedRecords",
+      displayName: "isinSecuritiesRegisterGovernedRecords",
+      pluralDisplayName: "isinSecuritiesRegisterGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSecurityInstrument,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "isinSecuritiesRegisterToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "isinSecuritiesRegisterDomainItems",
+      displayName: "isinSecuritiesRegisterDomainItems",
+      pluralDisplayName: "isinSecuritiesRegisterDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSecurityInstrument,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterSecurityInstrument = defineCreateObjectAction({
   objectType: objSecurityInstrument,
   apiName: "register-security-instrument",
   displayName: "Register Security Instrument",
-  description: "Creates or updates a security instrument record in the register using pre-enriched ISIN fields, validating the check digit and linking to the issuer entity.",
+  description: "Registers a new ISIN-keyed security instrument in the substrate with LEI issuer validation and check-digit verification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     isinCode: reqStr(),
-    securityName: reqStr(),
     issuerLei: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifySubstrateRecord = defineCreateObjectAction({
-  objectType: objSubstrateRecord,
-  apiName: "verify-substrate-record",
-  displayName: "Verify Substrate Record",
-  description: "Reads back a substrate record via e.read() and compares it against the expected state, updating the isVerified flag and lastVerifiedAt timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    recordKey: reqStr(),
-    recordType: reqStr(),
-    payloadSizeBytes: reqInt(),
+    instrumentType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,13 +445,32 @@ export const actionValidateIssuerLei = defineCreateObjectAction({
   objectType: objIssuerEntity,
   apiName: "validate-issuer-lei",
   displayName: "Validate Issuer LEI",
-  description: "Runs isValidLei on the issuer's LEI code, updating the leiValid boolean and constructing the did:web issuer DID if validation passes.",
+  description: "Validates the LEI check digits and GLEIF Golden Copy status for an issuer entity, producing a validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     leiCode: reqStr(),
     legalName: reqStr(),
-    issuerDid: reqStr(),
+    jurisdictionCode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifySubstrateRecord = defineCreateObjectAction({
+  objectType: objSubstrateRecord,
+  apiName: "verify-substrate-record",
+  displayName: "Verify Substrate Record",
+  description: "Verifies the integrity of a substrate record by recomputing the payload digest and checking blocker state.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    cid: reqStr(),
+    operationType: reqStr(),
+    payloadDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -374,16 +480,16 @@ export const actionValidateIssuerLei = defineCreateObjectAction({
 });
 
 export const actionClassifySecurityIndustry = defineCreateObjectAction({
-  objectType: objSecurityInstrument,
+  objectType: objIndustryClassification,
   apiName: "classify-security-industry",
   displayName: "Classify Security Industry",
-  description: "Assigns or updates the ISIC Rev.4/5 industry classification code on a security instrument, establishing the :CLASSIFIED_AS link.",
+  description: "Assigns an ISIC Rev.4/Rev.5 industry classification to a security instrument based on enriched business activity data.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    isinCode: reqStr(),
-    securityName: reqStr(),
-    issuerLei: reqStr(),
+    isicCode: reqStr(),
+    classificationLevel: reqInt(),
+    sectionDescription: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,13 +502,13 @@ export const actionInvokeXrpcCommand = defineCreateObjectAction({
   objectType: objXrpcCommand,
   apiName: "invoke-xrpc-command",
   displayName: "Invoke XRPC Command",
-  description: "Records an invocation of an XRPC command, incrementing the invocation count and updating the lastInvokedAt timestamp.",
+  description: "Invokes a pure TypeScript XRPC command function with governed execution mode and egress policy enforcement.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     commandName: reqStr(),
-    operationType: reqStr(),
-    isEnriched: reqBool(),
+    endpointPath: reqStr(),
+    invocationCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

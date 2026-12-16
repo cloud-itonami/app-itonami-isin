@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateIssuerLei {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    countryCode: {
-      displayName: 'CountryCode';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -47,8 +47,14 @@ export namespace validateIssuerLei {
       nullable: false;
       type: 'string';
     };
-    issuerDid: {
-      displayName: 'IssuerDid';
+    isActive: {
+      displayName: 'IsActive';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    jurisdictionCode: {
+      displayName: 'JurisdictionCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,17 +71,29 @@ export namespace validateIssuerLei {
       nullable: false;
       type: 'string';
     };
-    leiValid: {
-      displayName: 'LeiValid';
+    leiValidationDigest: {
+      displayName: 'LeiValidationDigest';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     registrationDate: {
       displayName: 'RegistrationDate';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +110,10 @@ export namespace validateIssuerLei {
   };
 
   /**
-   * Runs isValidLei on the issuer's LEI code, updating the leiValid boolean and constructing the did:web issuer DID if validation passes.
+   * Validates the LEI check digits and GLEIF Golden Copy status for an issuer entity, producing a validation digest.
    */
   export interface Params {
-    readonly countryCode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,15 +125,21 @@ export namespace validateIssuerLei {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuerDid: ActionParam.PrimitiveType<'string'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly jurisdictionCode: ActionParam.PrimitiveType<'string'>;
 
     readonly legalName: ActionParam.PrimitiveType<'string'>;
 
     readonly leiCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly leiValid?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly leiValidationDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly registrationDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace validateIssuerLei {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs isValidLei on the issuer's LEI code, updating the leiValid boolean and constructing the did:web issuer DID if validation passes.
+     * Validates the LEI check digits and GLEIF Golden Copy status for an issuer entity, producing a validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateIssuerLei.Params,
@@ -140,30 +164,33 @@ export namespace validateIssuerLei {
 }
 
 /**
- * Runs isValidLei on the issuer's LEI code, updating the leiValid boolean and constructing the did:web issuer DID if validation passes.
+ * Validates the LEI check digits and GLEIF Golden Copy status for an issuer entity, producing a validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [countryCode]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} issuerDid
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
  * @param {ActionParam.PrimitiveType<"string">} legalName
  * @param {ActionParam.PrimitiveType<"string">} leiCode
- * @param {ActionParam.PrimitiveType<"boolean">} [leiValid]
+ * @param {ActionParam.PrimitiveType<"string">} [leiValidationDigest]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [registrationDate]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateIssuerLei extends ActionDefinition<validateIssuerLei.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateIssuerLei';
-    description: "Runs isValidLei on the issuer's LEI code, updating the leiValid boolean and constructing the did:web issuer DID if validation passes.";
+    description: 'Validates the LEI check digits and GLEIF Golden Copy status for an issuer entity, producing a validation digest.';
     displayName: 'Validate Issuer LEI';
     modifiedEntities: {
       IssuerEntity: {

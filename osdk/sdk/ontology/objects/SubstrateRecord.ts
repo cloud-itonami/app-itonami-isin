@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { SecurityInstrument } from './SecurityInstrument.js';
 import type { XrpcCommand } from './XrpcCommand.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,24 +18,47 @@ import type {
 
 export namespace SubstrateRecord {
   export type PropertyKeys =
+    | 'blockerCount'
+    | 'canonicalTargetId'
+    | 'cid'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'payloadSizeBytes'
-    | 'recordKey'
-    | 'recordType'
+    | 'isImmutable'
+    | 'ontologyVerificationState'
+    | 'operationType'
+    | 'payloadDigest'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'writtenAt';
+    | 'validationDigest';
 
   export interface Links {
-    readonly persistedRecords: XrpcCommand.ObjectSet;
+    readonly commands: XrpcCommand.ObjectSet;
+    readonly instrument: $SingleLinkAccessor<SecurityInstrument>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BlockerCount'
+     */
+    readonly blockerCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Cid'
+     */
+    readonly cid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,27 +92,39 @@ export namespace SubstrateRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsImmutable'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isImmutable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadSizeBytes'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly payloadSizeBytes: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordKey'
+     *   display name: 'OperationType'
      */
-    readonly recordKey: $PropType['string'] | undefined;
+    readonly operationType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordType'
+     *   display name: 'PayloadDigest'
      */
-    readonly recordType: $PropType['string'] | undefined;
+    readonly payloadDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordedAt'
+     */
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +137,6 @@ export namespace SubstrateRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WrittenAt'
-     */
-    readonly writtenAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +167,7 @@ export interface SubstrateRecord extends $ObjectTypeDefinition {
     strictProps: SubstrateRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SubstrateRecord';
-    description: 'A persisted record in the etzhayyim substrate (AT Protocol PDS) written via e.write() or read via e.read().';
+    description: 'A persisted record in the etzhayyim substrate (AT Protocol PDS) representing a written or read operation on the securities register.';
     displayName: 'Substrate Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +176,37 @@ export interface SubstrateRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      persistedRecords: $ObjectMetadata.Link<XrpcCommand, true>;
+      commands: $ObjectMetadata.Link<XrpcCommand, true>;
+      instrument: $ObjectMetadata.Link<SecurityInstrument, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BlockerCount'
+       */
+      blockerCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Cid'
+       */
+      cid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,27 +240,39 @@ export interface SubstrateRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsImmutable'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadSizeBytes'
+       *   display name: 'OntologyVerificationState'
        */
-      payloadSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordKey'
+       *   display name: 'OperationType'
        */
-      recordKey: $PropertyDef<'string', 'nullable', 'single'>;
+      operationType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordType'
+       *   display name: 'PayloadDigest'
        */
-      recordType: $PropertyDef<'string', 'nullable', 'single'>;
+      payloadDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordedAt'
+       */
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +285,6 @@ export interface SubstrateRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WrittenAt'
-       */
-      writtenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.SubstrateRecord';
     status: 'ACTIVE';
